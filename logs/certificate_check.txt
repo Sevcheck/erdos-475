@@ -1,0 +1,10 @@
+p=3 lines=2 valid=all covered=3 of 3 nonempty subsets -> PASS
+p=5 lines=5 valid=all covered=15 of 15 nonempty subsets -> PASS
+p=7 lines=13 valid=all covered=63 of 63 nonempty subsets -> PASS
+p=11 lines=107 valid=all covered=1023 of 1023 nonempty subsets -> PASS
+p=13 lines=351 valid=all covered=4095 of 4095 nonempty subsets -> PASS
+p=17 lines=4115 valid=all covered=65535 of 65535 nonempty subsets -> PASS
+p=19 lines=14601 valid=all covered=262143 of 262143 nonempty subsets -> PASS
+p=23 lines=190745 valid=all covered=4194303 of 4194303 nonempty subsets -> PASS
+p=29 lines=9587579 valid=all covered=268435455 of 268435455 nonempty subsets -> PASS
+p=31 lines=35792567 valid=all covered=1073741823 of 1073741823 nonempty subsets -> PASS

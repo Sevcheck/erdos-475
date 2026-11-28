@@ -1,0 +1,8 @@
+verify p=3 subsets=3 verified=3 via_dfs=0 unresolved=0 time=0.0s
+verify p=5 subsets=15 verified=15 via_dfs=0 unresolved=0 time=0.0s
+verify p=7 subsets=63 verified=63 via_dfs=0 unresolved=0 time=0.0s
+verify p=11 subsets=1023 verified=1023 via_dfs=0 unresolved=0 time=0.0s
+verify p=13 subsets=4095 verified=4095 via_dfs=0 unresolved=0 time=0.0s
+verify p=17 subsets=65535 verified=65535 via_dfs=0 unresolved=0 time=0.1s
+verify p=19 subsets=262143 verified=262143 via_dfs=0 unresolved=0 time=0.6s
+verify p=23 subsets=4194303 verified=4194303 via_dfs=0 unresolved=0 time=16.8s
