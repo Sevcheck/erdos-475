@@ -1,4 +1,4 @@
-# Erdős Problem #475 (Graham's rearrangement conjecture): exhaustive check for primes p ≤ 37
+# Erdős Problem #475 (Graham's rearrangement conjecture): exhaustive check for primes p ≤ 41
 
 Done by Thomas Sevc in collaboration with Claude (Anthropic).
 
@@ -36,7 +36,7 @@ Unpublished checks may exist.
 
 ## Result
 
-For every prime p ≤ 37, every nonempty subset of the nonzero residues mod p has a valid ordering. All sizes
+For every prime p ≤ 41, every nonempty subset of the nonzero residues mod p has a valid ordering. All sizes
 1 ≤ t ≤ p − 1 were checked, including the sizes already covered by the theorems above. No counterexample was found.
 
 | p | nonempty subsets | dilation classes checked | search time (4 cores) | certificate |
@@ -52,14 +52,19 @@ For every prime p ≤ 37, every nonempty subset of the nonzero residues mod p ha
 | 29 | 268,435,455 | 9,587,579 | 9.9 s | release asset (105 MB) |
 | 31 | 1,073,741,823 | 35,792,567 | 40.9 s | release asset (426 MB) |
 | 37 | 68,719,476,735 | 1,908,881,899 | 2,858.9 s | **none** (log only) |
+| 41 | 1,099,511,627,775 | 27,487,816,991 | 5,940.0 s* | **none** (log only) |
+
+\* p = 41 was run with code/solve_ckpt.c, a faster version of the same search (see Method), so its time is not
+comparable with the rows above.
 
 The number of dilation classes equals the number of binary necklaces of length p − 1, minus the empty one,
 which is a check that the symmetry reduction enumerates every class exactly once.
 
-**Limits.** p = 37 has no certificate: one ordering per class would be over 20 GB compressed, so that result rests
-on the solver's log (logs/solve_runs.txt) and can only be confirmed by rerunning the search (about 48 minutes on
-4 cores). Primes from 41 up to the unknown cutoff are unchecked; p = 41 would take roughly 14 hours on the same
-machine. This work does not settle the problem.
+**Limits.** p = 37 and p = 41 have no certificate: one ordering per class would be over 20 GB compressed at p = 37
+(far more at p = 41), so those results rest on the solver logs (logs/solve_runs.txt, and the per-chunk log
+logs/checkpoint_p41.txt.gz) and can only be confirmed by rerunning the search (p = 37: about 48 minutes with solve.c;
+p = 41: about 99 minutes with solve_ckpt.c, both on 4 cores). Primes from 43 up to the unknown cutoff are unchecked;
+p = 43 has about 3.8 times as many classes as p = 41. This work does not settle the problem.
 
 ## Method
 
@@ -70,8 +75,17 @@ each class is represented once by the mask that is smallest among its rotations.
 
 **Search (code/solve.c).** For each class representative: randomized greedy construction with restarts (deterministic
 seeds, up to 2000 attempts), then exhaustive depth-first search if all attempts fail. The exhaustive fallback was
-never needed for any p ≤ 37; the most restarts needed was 581 (at p = 37). A set with no valid ordering would be
+never needed for any p ≤ 41; the most restarts needed was 581 with solve.c and 1,450 with solve_ckpt.c, under the
+cap of 2000. A set with no valid ordering would be
 reported as a counterexample.
+
+**Resumable search (code/solve_ckpt.c, used for p = 41).** The same method with three changes: the greedy step
+works on bitmasks of residues (the possible next partial sums are a rotation of the unused-element mask), which
+makes it several times faster; every ordering it finds is re-checked from scratch (a permutation of A with distinct
+partial sums) before it is counted; and the mask range is split into 65,536 chunks whose results are appended to a
+checkpoint file, so an interrupted run can resume. Its candidate order differs from solve.c, so restart counts
+differ, but it reproduces solve.c's class counts by size for every p ≤ 37 (p = 37 rerun in 365.5 s) and finds no
+counterexample there.
 
 **Independent search (code/verify.c).** Written separately: no symmetry reduction (every subset of {1, ..., p − 1}
 as integers), a different heuristic and random generator, and every ordering re-checked from scratch.
@@ -109,6 +123,8 @@ Each line should end in `PASS`. To rerun the searches:
     gcc -O3 -march=native -pthread -o verify code/verify.c
     gcc -O3 -march=native -pthread -o solve_emit code/solve_emit.c
     ./solve 37 4                                # p = 37 on 4 threads; prints FAIL=0 if no counterexample
+    gcc -O3 -march=native -pthread -o solve_ckpt code/solve_ckpt.c   # needs a CPU with BMI2
+    ./solve_ckpt 41 4 ckpt_p41.txt              # p = 41; rerun the same command to resume after an interruption
     ./verify 23 4
     ./solve_emit 31 2 orderings_p31.txt all     # regenerate a certificate file
 
