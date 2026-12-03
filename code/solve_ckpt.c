@@ -75,6 +75,9 @@ static void *work(void *arg){
     if(c>=NCH) break;
     S w; memset(&w,0,sizeof w);
     u64 lo=c<<CH, hi=(c+1)<<CH; if(hi>FULL+1) hi=FULL+1;
+    /* A canonical mask with bit n-1 set has bit n-1 set in every rotation, so it is FULL: in the upper half
+       of the range only FULL needs testing. */
+    if(lo >= (1ULL<<(n-1))){ lo = FULL; if(lo>=hi) lo=hi; }
     for(u64 m=lo|1; m<hi; m+=2){ /* canonical masks are odd */
       if(!canonical(m)) continue;
       int t=0; u64 V=0; for(int i=0;i<n;i++) if(m>>i&1){ el[t++]=ex[i]; V|=1ULL<<ex[i]; }
