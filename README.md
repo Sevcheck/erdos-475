@@ -1,4 +1,4 @@
-# Erdős Problem #475 (Graham's rearrangement conjecture): exhaustive check for primes p ≤ 43
+# Erdős Problem #475 (Graham's rearrangement conjecture): exhaustive check for primes p ≤ 47
 
 Done by Thomas Sevc in collaboration with Claude (Anthropic).
 
@@ -36,7 +36,7 @@ Unpublished checks may exist.
 
 ## Result
 
-For every prime p ≤ 43, every nonempty subset of the nonzero residues mod p has a valid ordering. All sizes
+For every prime p ≤ 47, every nonempty subset of the nonzero residues mod p has a valid ordering. All sizes
 1 ≤ t ≤ p − 1 were checked, including the sizes already covered by the theorems above. No counterexample was found.
 
 | p | nonempty subsets | dilation classes checked | search time (4 cores) | certificate |
@@ -54,20 +54,21 @@ For every prime p ≤ 43, every nonempty subset of the nonzero residues mod p ha
 | 37 | 68,719,476,735 | 1,908,881,899 | 2,858.9 s | **none** (log only) |
 | 41 | 1,099,511,627,775 | 27,487,816,991 | 5,940.0 s* | **none** (log only) |
 | 43 | 4,398,046,511,103 | 104,715,443,851 | about 7.7 h* | **none** (log only) |
+| 47 | 70,368,744,177,663 | 1,529,755,490,573 | about 5.8 days* | **none** (log only) |
 
-\* p = 41 and 43 were run with code/solve_ckpt.c, a faster version of the same search (see Method), so their times
+\* p = 41, 43 and 47 were run with code/solve_ckpt.c, a faster version of the same search (see Method), so their times
 are not comparable with the rows above. The p = 43 run was resumed twice from its checkpoint and ran partly on a
-slower machine; its time is wall-clock.
+slower machine, and the p = 47 run was resumed three times after machine restarts; their times are wall-clock.
 
 The number of dilation classes equals the number of binary necklaces of length p − 1, minus the empty one,
 which is a check that the symmetry reduction enumerates every class exactly once.
 
-**Limits.** p = 37, 41 and 43 have no certificate: one ordering per class would be over 20 GB compressed at p = 37
+**Limits.** p = 37, 41, 43 and 47 have no certificate: one ordering per class would be over 20 GB compressed at p = 37
 (far more above), so those results rest on the solver logs (logs/solve_runs.txt, and the per-chunk logs
-logs/checkpoint_p41.txt.gz and logs/checkpoint_p43.txt.gz) and can only be confirmed by rerunning the search
-(p = 37: about 48 minutes with solve.c; p = 41: about 99 minutes and p = 43: about 8 hours with solve_ckpt.c, on
-4 cores). Primes from 47 up to the unknown cutoff are unchecked; p = 47 has about 15 times as many classes as
-p = 43. This work does not settle the problem.
+logs/checkpoint_p41.txt.gz, logs/checkpoint_p43.txt.gz and logs/checkpoint_p47.txt.gz) and can only be confirmed by
+rerunning the search (p = 37: about 48 minutes with solve.c; p = 41: about 99 minutes, p = 43: about 8 hours and
+p = 47: about 5.8 days with solve_ckpt.c, on 4 cores). Primes from 53 up to the unknown cutoff are unchecked; p = 53
+has about 57 times as many classes as p = 47. This work does not settle the problem.
 
 ## Method
 
@@ -78,11 +79,11 @@ each class is represented once by the mask that is smallest among its rotations.
 
 **Search (code/solve.c).** For each class representative: randomized greedy construction with restarts (deterministic
 seeds, up to 2000 attempts), then exhaustive depth-first search if all attempts fail. The exhaustive fallback was
-needed for only two sets, both at p = 43, and found a valid ordering for each; otherwise the most restarts needed
-was 581 with solve.c and 1,450 with solve_ckpt.c. A set with no valid ordering would be
+needed for only four sets, two at p = 43 and two at p = 47, and found a valid ordering for each; otherwise the most restarts needed
+was 581 with solve.c and 1,797 with solve_ckpt.c. A set with no valid ordering would be
 reported as a counterexample.
 
-**Resumable search (code/solve_ckpt.c, used for p = 41).** The same method with three changes: the greedy step
+**Resumable search (code/solve_ckpt.c, used for p = 41, 43 and 47).** The same method with three changes: the greedy step
 works on bitmasks of residues (the possible next partial sums are a rotation of the unused-element mask), which
 makes it several times faster; every ordering it finds is re-checked from scratch (a permutation of A with distinct
 partial sums) before it is counted; and the mask range is split into 65,536 chunks whose results are appended to a
