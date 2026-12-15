@@ -1,6 +1,6 @@
 # Erdős Problem #475 (Graham's rearrangement conjecture): exhaustive check for primes p ≤ 47
 
-Done by Thomas Sevc in collaboration with Claude (Anthropic).
+Done by Thomas Sevc in collaboration with Claude (Anthropic), Gemini (Google) and ChatGPT (OpenAI).
 
 ## The problem
 
